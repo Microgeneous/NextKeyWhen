@@ -1,0 +1,54 @@
+{
+	"geode": "5.8.1",
+	"gd": {
+		"win": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081",
+		"android": "2.2081"
+	},
+	"id": "erymanthus.next_key_when",
+	"name": "Next Key When?",
+	"version": "v1.0.5",
+	"developer": "Erymanthus",
+	"description": "Shows how many orbs you have towards your next demon key!",
+	"dependencies": {
+		"capeling.garage-stats-menu" : ">=v1.0.1",
+		"geode.node-ids" : ">=v1.21.1",
+		"cvolton.misc_bugfixes": ">=v1.7.0"
+	},
+	"tags": [
+		"enhancement", "utility", "online"
+	],
+	"settings": {
+		"show-on-garage": {
+			"type": "bool",
+			"name": "Show on Icon Kit",
+			"description": "Show the count in the Icon Kit",
+			"default": true
+		},
+		"show-on-pause": {
+			"type": "bool",
+			"name": "Show on Pause",
+			"description": "Show the count on the Pause Menu",
+			"default": true
+		},
+		"show-on-orbs": {
+			"type": "bool",
+			"name": "Show on Orb Increase",
+			"description": "Show the count when you gain Orbs",
+			"default": true
+		},
+		"show-on-end-screen": {
+			"type": "bool",
+			"name": "Show on End Screen",
+			"description": "Show the count on the End Screen",
+			"default": true
+		},
+		"show-on-shops": {
+			"type": "bool",
+			"name": "Show on Shops",
+			"description": "Show the count on the Icon Shops",
+			"default": true
+		}
+	}
+}
