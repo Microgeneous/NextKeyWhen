@@ -80,46 +80,45 @@ class $modify(MyPauseLayer, PauseLayer) {
 };
 
 $execute {
-    if (!Mod::get()->getSettingValue<bool>("show-on-garage")) return;
+	if (!Mod::get()->getSettingValue<bool>("show-on-garage")) return;
 
-    stats_api::registerStatItem(
-        "demon-keys"_spr,
-        []() {
-            auto compoundNode = CCNode::create();
+	stats_api::registerStatItem(
+		"demon-keys"_spr,
+		[]() {
+			auto compoundNode = CCNode::create();
 
-            auto orbLabel = Label::create(
-                fmt::format("(+{})", calculateOrbsToNextKey()),
-                "bigFont.fnt"
-            );
-            orbLabel->setColor({45, 255, 255});
-            orbLabel->setScale(0.58f);
-            orbLabel->setID("demon-keys-orbs-label"_spr);
+			auto orbLabel = Label::create(
+				fmt::format("(+{})", calculateOrbsToNextKey()),
+				"bigFont.fnt"
+			);
+			orbLabel->setColor({45, 255, 255});
+			orbLabel->setScale(0.58f);
+			orbLabel->setID("demon-keys-orbs-label"_spr);
 
-            auto sprite = CCSprite::createWithSpriteFrameName("GJ_bigKey_001.png");
-            sprite->setScale(0.7f);
+			auto sprite = CCSprite::createWithSpriteFrameName("GJ_bigKey_001.png");
+			sprite->setScale(0.7f);
 
-            compoundNode->addChild(orbLabel);
-            compoundNode->addChild(sprite);
+			compoundNode->addChild(orbLabel);
+			compoundNode->addChild(sprite);
 
-            compoundNode->setLayout(
-                RowLayout::create()
-                    ->setAxisAlignment(AxisAlignment::End)
-                    ->setCrossAxisLineAlignment(AxisAlignment::Center)
-                    ->setAutoScale(false)
-                    ->setGap(3.0f)
-            );
+			compoundNode->setLayout(
+				RowLayout::create()
+					->setAxisAlignment(AxisAlignment::End)
+					->setCrossAxisLineAlignment(AxisAlignment::Center)
+					->setAutoScale(false)
+					->setGap(3.0f)
+			);
 
-            const float totalWidth = orbLabel->getScaledContentWidth() + 
-                                     sprite->getScaledContentSize().width + 3.0f;
-            
-            compoundNode->setContentSize({ totalWidth, 60.0f });
-            compoundNode->updateLayout();
+			const float totalWidth = orbLabel->getScaledContentWidth() + sprite->getScaledContentSize().width + 3.0f;
 
-            return compoundNode;
-        },
-        GameStatsManager::sharedState()->getStat("21"),
-        0.375f
-    );
+			compoundNode->setContentSize({ totalWidth, 60.0f });
+			compoundNode->updateLayout();
+
+			return compoundNode;
+		},
+		GameStatsManager::sharedState()->getStat("21"),
+		0.375f
+	);
 }
 
 class $modify(GJShopLayer) {
