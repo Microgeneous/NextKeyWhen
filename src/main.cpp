@@ -1,9 +1,8 @@
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/GJShopLayer.hpp>
-#include <Geode/modify/GJGarageLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/CurrencyRewardLayer.hpp>
-#include <capeling.garage-stats-menu/include/StatsDisplayAPI.h>
+#include <capeling.garage-stats-menu/include/stats_api.hpp>
 
 using namespace geode::prelude;
 
@@ -80,41 +79,48 @@ class $modify(MyPauseLayer, PauseLayer) {
 	}
 };
 
-class $modify(GJGarageLayer) {
-	bool init() {
-		if (!GJGarageLayer::init()) return false;
+$execute {
+    if (!Mod::get()->getSettingValue<bool>("show-on-garage")) return;
 
-		if (!Mod::get()->getSettingValue<bool>("show-on-garage")) return true;
+    stats_api::registerStatItem(
+        "demon-keys"_spr,
+        []() {
+            auto compoundNode = CCNode::create();
 
-		auto statMenu = this->getChildByID("capeling.garage-stats-menu/stats-menu");
-		if (!statMenu) return true;
+            auto orbLabel = Label::create(
+                fmt::format("(+{})", calculateOrbsToNextKey()),
+                "bigFont.fnt"
+            );
+            orbLabel->setColor({45, 255, 255});
+            orbLabel->setScale(0.58f);
+            orbLabel->setID("demon-keys-orbs-label"_spr);
 
-		auto myStatItem = StatsDisplayAPI::getNewItem("demon-keys"_spr, 
-			CCSprite::createWithSpriteFrameName("GJ_bigKey_001.png"), 
-			0, 
-			0.375f);
+            auto sprite = CCSprite::createWithSpriteFrameName("GJ_bigKey_001.png");
+            sprite->setScale(0.7f);
 
-		auto label = static_cast<CCLabelBMFont*>(myStatItem->getChildByID(std::string("demon-keys"_spr) + "-label"));
-		label->setString(fmt::format("(+{})", calculateOrbsToNextKey()).c_str());
-		label->setColor({45, 255, 255});
+            compoundNode->addChild(orbLabel);
+            compoundNode->addChild(sprite);
 
-		CCLabelBMFont* newLabel = CCLabelBMFont::create(fmt::format("{}", GameStatsManager::sharedState()->getStat("21")).c_str(), "bigFont.fnt");
+            compoundNode->setLayout(
+                RowLayout::create()
+                    ->setAxisAlignment(AxisAlignment::End)
+                    ->setCrossAxisLineAlignment(AxisAlignment::Center)
+                    ->setAutoScale(false)
+                    ->setGap(3.0f)
+            );
 
-		newLabel->setScale(label->getScale());
-		newLabel->setAnchorPoint({1.f, 0.5f});
-		label->setScale(0.2f);
-		label->setID("demon-keys-orbs-label"_spr);
+            const float totalWidth = orbLabel->getScaledContentWidth() + 
+                                     sprite->getScaledContentSize().width + 3.0f;
+            
+            compoundNode->setContentSize({ totalWidth, 60.0f });
+            compoundNode->updateLayout();
 
-		newLabel->setPosition({label->getPositionX() - label->getScaledContentWidth() - 3, label->getPositionY() + 0.5f});
-		newLabel->setID("demon-keys-label"_spr);
-		myStatItem->addChild(newLabel);
-
-		statMenu->addChild(myStatItem);
-		statMenu->updateLayout();
-
-		return true;
-	}
-};
+            return compoundNode;
+        },
+        GameStatsManager::sharedState()->getStat("21"),
+        0.375f
+    );
+}
 
 class $modify(GJShopLayer) {
 	struct Fields {

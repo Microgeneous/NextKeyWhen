@@ -1,5 +1,5 @@
 {
-	"geode": "5.8.1",
+	"geode": "5.9.0",
 	"gd": {
 		"win": "2.2081",
 		"mac": "2.2081",
@@ -12,7 +12,7 @@
 	"developer": "Erymanthus",
 	"description": "Shows how many orbs you have towards your next demon key!",
 	"dependencies": {
-		"capeling.garage-stats-menu" : ">=v1.0.1",
+		"capeling.garage-stats-menu" : ">=v2.0.0",
 		"geode.node-ids" : ">=v1.21.1",
 		"cvolton.misc_bugfixes": ">=v1.7.0"
 	},
