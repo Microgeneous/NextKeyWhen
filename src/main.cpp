@@ -1,8 +1,9 @@
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/GJShopLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
+#include <Geode/modify/SecretRewardsLayer.hpp>
 #include <Geode/modify/CurrencyRewardLayer.hpp>
-#include <capeling.garage-stats-menu/include/stats_api.hpp>
+#include <capeling.garage-stats-menu/stats_api.hpp>
 
 using namespace geode::prelude;
 
@@ -128,7 +129,7 @@ class $modify(GJShopLayer) {
 	bool init(ShopType type) {
 		if (!GJShopLayer::init(type)) return false;
 
-		if (type == ShopType::Diamond || !m_currencyLabel || !Mod::get()->getSettingValue<bool>("show-on-shops")) return true;
+		if (type == ShopType::Diamond || !this->m_currencyLabel || !Mod::get()->getSettingValue<bool>("show-on-shops")) return true;
 
 		auto fields = m_fields.self();
 		fields->m_keyLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey()).c_str(), "bigFont.fnt");
@@ -152,5 +153,35 @@ class $modify(GJShopLayer) {
 		if (!fields->m_keyLabel) return;
 
 		fields->m_keyLabel->setString(fmt::format("{}/500", calculateOrbsToNextKey()).c_str());
+	}
+};
+
+class $modify(MySecretRewardsLayer, SecretRewardsLayer) {
+	struct Fields {
+		CCLabelBMFont* m_orbLabel = nullptr;
+	};
+	void syncWithKeyLabel(float) {
+		if (!this->m_keysLabel) return;
+		if (!m_fields->m_orbLabel) return;
+		m_fields->m_orbLabel->setVisible(this->m_keysLabel->isVisible());
+		m_fields->m_orbLabel->setScale(this->m_keysLabel->isVisible() ? .3f : 0.f);
+	}
+	bool init(bool fromShop) {
+		if (!SecretRewardsLayer::init(fromShop)) return false;
+
+		if (!this->m_keysLabel || !Mod::get()->getSettingValue<bool>("show-in-basement")) return true;
+
+		auto fields = m_fields.self();
+		fields->m_orbLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey()).c_str(), "bigFont.fnt");
+		fields->m_orbLabel->setColor({45, 255, 255});
+		fields->m_orbLabel->setScale(.3f);
+		fields->m_orbLabel->setAnchorPoint({1.f, 1.f});
+		fields->m_orbLabel->setPosition({this->m_keysLabel->boundingBox().getMaxX() - 1, this->m_keysLabel->boundingBox().getMinY() + 1});
+		fields->m_orbLabel->setID("orb-counter"_spr);
+
+		this->addChild(fields->m_orbLabel);
+		this->schedule(schedule_selector(MySecretRewardsLayer::syncWithKeyLabel));
+
+		return true;
 	}
 };
