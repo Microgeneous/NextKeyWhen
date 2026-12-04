@@ -8,7 +8,7 @@
 	},
 	"id": "erymanthus.next_key_when",
 	"name": "Next Key When?",
-	"version": "v1.0.5",
+	"version": "v1.0.6",
 	"developer": "Erymanthus",
 	"description": "Shows how many orbs you have towards your next demon key!",
 	"dependencies": {
