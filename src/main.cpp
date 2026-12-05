@@ -20,7 +20,7 @@ int calculateOrbsToNextKey(bool useCache) {
 		return *collectedOrbs % 500;
 	} else {
 		if (collectedOrbs) collectedOrbs = std::nullopt;
-		return GameStatsManager::sharedState()->getTotalCollectedCurrency();
+		return GameStatsManager::sharedState()->getTotalCollectedCurrency() % 500;
 	}
 }
 
