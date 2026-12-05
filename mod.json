@@ -11,6 +11,9 @@
 	"version": "v1.0.6",
 	"developer": "Erymanthus",
 	"description": "Shows how many orbs you have towards your next demon key!",
+	"links": {
+		"source": "https://github.com/Microgeneous/NextKeyWhen"
+	},
 	"dependencies": {
 		"capeling.garage-stats-menu" : ">=v2.0.0",
 		"geode.node-ids" : ">=v1.21.1",

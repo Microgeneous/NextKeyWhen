@@ -3,13 +3,35 @@
 #include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/SecretRewardsLayer.hpp>
 #include <Geode/modify/CurrencyRewardLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
 #include <capeling.garage-stats-menu/stats_api.hpp>
+#include <optional>
 
 using namespace geode::prelude;
 
-int calculateOrbsToNextKey() {
-	return GameStatsManager::sharedState()->getTotalCollectedCurrency() % 500;
+namespace {
+	std::optional<int> collectedOrbs;
 }
+
+// In-level calculations should use cache to prevent lag spikes //
+int calculateOrbsToNextKey(bool useCache) {
+	if (useCache) {
+		if (!collectedOrbs) collectedOrbs = GameStatsManager::sharedState()->getTotalCollectedCurrency();
+		return *collectedOrbs % 500;
+	} else {
+		if (collectedOrbs) collectedOrbs = std::nullopt;
+		return GameStatsManager::sharedState()->getTotalCollectedCurrency();
+	}
+}
+
+// Loading collected orbs at level start prevents lag spikes mid-attempt //
+class $modify(MyPlayLayer, PlayLayer) {
+	bool init(GJGameLevel* _level, bool _dontCreateObjects) {
+		if (!PlayLayer::init(_level, _dontCreateObjects)) return false;
+		calculateOrbsToNextKey(true);
+		return true;
+	}
+};
 
 class $modify(MyEndLevelLayer, EndLevelLayer) {
 	static void onModify(auto& self) {
@@ -26,7 +48,7 @@ class $modify(MyEndLevelLayer, EndLevelLayer) {
 		CCNode* labelContainer = m_mainLayer->getChildByID("summary-container");
 		if (!labelContainer) return;
 
-		CCLabelBMFont* counter = CCLabelBMFont::create(fmt::format("Key: {}/500", calculateOrbsToNextKey()).c_str(), "goldFont.fnt");
+		CCLabelBMFont* counter = CCLabelBMFont::create(fmt::format("Key: {}/500", calculateOrbsToNextKey(true)).c_str(), "goldFont.fnt");
 		counter->setScale(0.8f);
 		counter->setID("orb-counter"_spr);
 
@@ -43,7 +65,8 @@ class $modify(MyCurrencyRewardLayer, CurrencyRewardLayer) {
 		
 		if (!Mod::get()->getSettingValue<bool>("show-on-orbs")) return;
 
-		const int orbsToNextKey = calculateOrbsToNextKey();
+		*collectedOrbs += count;
+		const int orbsToNextKey = calculateOrbsToNextKey(true);
 		this->setUserObject("orbs-to-next-key"_spr, CCInteger::create(orbsToNextKey));
 
 		CCLabelBMFont* counter = CCLabelBMFont::create(fmt::format("{}/500", orbsToNextKey).c_str(), "bigFont.fnt");
@@ -69,7 +92,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 		auto normalModeLabel = getChildByID("normal-mode-label");
 		if (!normalModeLabel) return;
 
-		CCLabelBMFont* counter = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey()).c_str(), "bigFont.fnt");
+		CCLabelBMFont* counter = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey(true)).c_str(), "bigFont.fnt");
 		counter->setScale(0.35f);
 		counter->setAnchorPoint({1.f, 0.5f});
 		counter->setPosition({normalModeLabel->getPositionX() + 170, normalModeLabel->getPositionY()});
@@ -89,7 +112,7 @@ $execute {
 			auto compoundNode = CCNode::create();
 
 			auto orbLabel = Label::create(
-				fmt::format("(+{})", calculateOrbsToNextKey()),
+				fmt::format("(+{})", calculateOrbsToNextKey(false)),
 				"bigFont.fnt"
 			);
 			orbLabel->setColor({45, 255, 255});
@@ -132,7 +155,7 @@ class $modify(GJShopLayer) {
 		if (type == ShopType::Diamond || !this->m_currencyLabel || !Mod::get()->getSettingValue<bool>("show-on-shops")) return true;
 
 		auto fields = m_fields.self();
-		fields->m_keyLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey()).c_str(), "bigFont.fnt");
+		fields->m_keyLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey(false)).c_str(), "bigFont.fnt");
 		fields->m_keyLabel->setColor({45, 255, 255});
 		fields->m_keyLabel->setScale(0.3f);
 		fields->m_keyLabel->setAnchorPoint({1.f, 1.f});
@@ -152,7 +175,7 @@ class $modify(GJShopLayer) {
 		auto fields = m_fields.self();
 		if (!fields->m_keyLabel) return;
 
-		fields->m_keyLabel->setString(fmt::format("{}/500", calculateOrbsToNextKey()).c_str());
+		fields->m_keyLabel->setString(fmt::format("{}/500", calculateOrbsToNextKey(false)).c_str());
 	}
 };
 
@@ -172,7 +195,7 @@ class $modify(MySecretRewardsLayer, SecretRewardsLayer) {
 		if (!this->m_keysLabel || !Mod::get()->getSettingValue<bool>("show-in-basement")) return true;
 
 		auto fields = m_fields.self();
-		fields->m_orbLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey()).c_str(), "bigFont.fnt");
+		fields->m_orbLabel = CCLabelBMFont::create(fmt::format("{}/500", calculateOrbsToNextKey(false)).c_str(), "bigFont.fnt");
 		fields->m_orbLabel->setColor({45, 255, 255});
 		fields->m_orbLabel->setScale(.3f);
 		fields->m_orbLabel->setAnchorPoint({1.f, 1.f});
