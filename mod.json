@@ -8,12 +8,9 @@
 	},
 	"id": "erymanthus.next_key_when",
 	"name": "Next Key When?",
-	"version": "v1.0.6",
+	"version": "v1.0.7",
 	"developer": "Erymanthus",
 	"description": "Shows how many orbs you have towards your next demon key!",
-	"links": {
-		"source": "https://github.com/Microgeneous/NextKeyWhen"
-	},
 	"dependencies": {
 		"capeling.garage-stats-menu" : ">=v2.0.0",
 		"geode.node-ids" : ">=v1.21.1",
@@ -58,6 +55,12 @@
 			"name": "Show in Basement",
 			"description": "Show the count when in the Basement",
 			"default": true
+		},
+		"cache-orb-counts": {
+			"type": "bool",
+			"name": "Cache Orb Count (EXPERIMENTAL)",
+			"description": "Attempt to reduce lag on death by caching orb counts",
+			"default": false
 		}
 	}
 }

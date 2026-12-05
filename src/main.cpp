@@ -9,12 +9,14 @@
 
 using namespace geode::prelude;
 
-namespace {
-	std::optional<int> collectedOrbs;
-}
+// variable for calculating collected orbs by treehousefalcon //
+std::optional<int> collectedOrbs = std::nullopt;
 
-// In-level calculations should use cache to prevent lag spikes //
+// In-level calculations should use cache to prevent lag spikes - by treehousefalcon //
 int calculateOrbsToNextKey(bool useCache) {
+	if (!Mod::get()->getSettingValue<bool>("cache-orb-counts")) {
+		useCache = false;
+	}
 	if (useCache) {
 		if (!collectedOrbs) collectedOrbs = GameStatsManager::sharedState()->getTotalCollectedCurrency();
 		return *collectedOrbs % 500;
@@ -24,10 +26,10 @@ int calculateOrbsToNextKey(bool useCache) {
 	}
 }
 
-// Loading collected orbs at level start prevents lag spikes mid-attempt //
+// Loading collected orbs at level start prevents lag spikes mid-attempt - by treehousefalcon //
 class $modify(MyPlayLayer, PlayLayer) {
-	bool init(GJGameLevel* _level, bool _dontCreateObjects) {
-		if (!PlayLayer::init(_level, _dontCreateObjects)) return false;
+	bool init(GJGameLevel* level, bool dontCreateObjects) {
+		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 		calculateOrbsToNextKey(true);
 		return true;
 	}
@@ -65,7 +67,7 @@ class $modify(MyCurrencyRewardLayer, CurrencyRewardLayer) {
 		
 		if (!Mod::get()->getSettingValue<bool>("show-on-orbs")) return;
 
-		*collectedOrbs += count;
+		if (collectedOrbs) *collectedOrbs += count;
 		const int orbsToNextKey = calculateOrbsToNextKey(true);
 		this->setUserObject("orbs-to-next-key"_spr, CCInteger::create(orbsToNextKey));
 
@@ -103,6 +105,7 @@ class $modify(MyPauseLayer, PauseLayer) {
 	}
 };
 
+// thank you slideglide for the garage stats api port code //
 $execute {
 	if (!Mod::get()->getSettingValue<bool>("show-on-garage")) return;
 
